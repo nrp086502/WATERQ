@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WATER-Q & ONE-Q 컬러 블록 챌린지 | 노루페인트 워터큐 카페</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        noroo: {
+                            orange: '#F37021',
+                            dark: '#071324',
+                            panel: '#0D1E36',
+                            border: '#1E3A5F'
+                        },
+                        waterq: '#00A8E8',
+                        oneq: '#F59E0B'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        display: ['"Montserrat"', '"Noto Sans KR"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: manipulation;
+        }
+        /* 메탈릭 버튼 입체감 & 터치 피드백 */
+        .btn-metallic {
+            transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+        .btn-metallic:active {
+            transform: scale(0.95);
+            filter: brightness(1.1);
+        }
+
+        /* 크리스마스 꼬마전구 & 트리 오너먼트 반짝임 */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+        .xmas-bulb-1 { animation: twinkle 1.6s ease-in-out infinite; transform-origin: center; }
+        .xmas-bulb-2 { animation: twinkle 1.6s ease-in-out 0.55s infinite; transform-origin: center; }
+        .xmas-bulb-3 { animation: twinkle 1.6s ease-in-out 1.1s infinite; transform-origin: center; }
+
+        @keyframes starPulse {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.95)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 14px rgba(253, 224, 71, 1)); transform: scale(1.14); }
+        }
+        .xmas-star {
+            animation: starPulse 2s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* 프로모션 배너 도장 광택 스윕 애니메이션 */
+        @keyframes coatSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(260%) skewX(-20deg); }
+        }
+        .animate-coat-sweep {
+            animation: coatSweep 2.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 via-blue-50 to-slate-100 dark:from-[#040B16] dark:via-[#09192F] dark:to-[#071520] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- 전체 화면 눈 내리는 겨울 배경 캔버스 -->
+    <canvas id="snow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- 상단 브랜드 헤더 (NOROO PAINT / WATER-Q / ONE-Q 로고) -->
+    <header class="relative z-10 w-full max-w-lg mx-auto px-3 pt-2.5 pb-1.5 flex items-center justify-between border-b border-sky-200/80 dark:border-sky-900/60 backdrop-blur-sm">
+        <div class="flex items-center gap-2">
+            <!-- NOROO PAINT 엠블럼 -->
+            <div class="flex items-center gap-1.5 bg-white/95 dark:bg-noroo-panel px-2.5 py-1 rounded-xl border border-slate-200 dark:border-noroo-border shadow-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-noroo-orange inline-block shadow-[0_0_8px_#F37021]"></span>
+                <span class="font-display font-black text-xs tracking-tight text-slate-800 dark:text-white">NOROO</span>
+            </div>
+            <!-- WATER-Q & ONE-Q 듀얼 배지 -->
+            <div class="flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-600 dark:text-sky-300 font-display font-black text-[11px] tracking-tight">
+                    WATER-Q
+                </span>
+                <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-600 dark:text-amber-300 font-display font-black text-[11px] tracking-tight">
+                    ONE-Q
+                </span>
+            </div>
+        </div>
+
+        <!-- 사운드 & 테마 컨트롤 -->
+        <div class="flex items-center gap-1.5">
+            <button id="btn-bgm" type="button" title="크리스마스 캐롤 BGM ON/OFF" class="px-2 py-1.5 rounded-lg bg-rose-500/15 dark:bg-rose-500/20 border border-rose-400/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 transition flex items-center gap-1 text-[11px] font-black">
+                <span id="icon-bgm-status">🎄 캐롤</span>
+            </button>
+            <button id="btn-sound" type="button" title="효과음 ON/OFF" class="p-1.5 rounded-lg bg-white/90 dark:bg-noroo-panel border border-slate-200 dark:border-noroo-border text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-xs">
+                <span id="icon-sfx-status">🔊</span>
+            </button>
+            <button id="btn-pause" type="button" title="일시정지 (P)" class="p-1.5 rounded-lg bg-white/90 dark:bg-noroo-panel border border-slate-200 dark:border-noroo-border text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-xs font-bold">
+                ⏸️
+            </button>
+            <button id="btn-theme" type="button" title="라이트/다크 모드 전환" class="p-1.5 rounded-lg bg-white/90 dark:bg-noroo-panel border border-slate-200 dark:border-noroo-border text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-xs">
+                <span id="icon-theme-status">☀️</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 상단 크리스마스 꼬마전구 가랜드 -->
+    <div class="relative z-10 w-full max-w-lg mx-auto px-5 pointer-events-none">
+        <div class="flex items-center justify-between py-1">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] xmas-bulb-1"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] xmas-bulb-2"></span>
+            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] xmas-bulb-3"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] xmas-bulb-1"></span>
+            <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316] xmas-bulb-2"></span>
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] xmas-bulb-3"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] xmas-bulb-1"></span>
+            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] xmas-bulb-2"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] xmas-bulb-3"></span>
+            <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316] xmas-bulb-1"></span>
+        </div>
+    </div>
+
+    <!-- 메인 게임 스테이지 -->
+    <main class="relative z-10 w-full max-w-lg mx-auto px-3 py-1 flex-1 flex flex-col justify-center gap-2">
+
+        <!-- 상단 3열 스코어 대시보드 -->
+        <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm rounded-xl py-1.5 px-2 border border-sky-200/80 dark:border-noroo-border shadow-sm text-center">
+                <div class="text-[10px] font-bold text-slate-400">현재 점수</div>
+                <div id="ui-score" class="text-base sm:text-lg font-black text-sky-600 dark:text-sky-400 tabular-nums">0</div>
+            </div>
+            <div class="bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm rounded-xl py-1.5 px-2 border border-sky-200/80 dark:border-noroo-border shadow-sm text-center">
+                <div class="text-[10px] font-bold text-slate-400">내 최고기록 (BEST)</div>
+                <div id="ui-best" class="text-base sm:text-lg font-black text-amber-500 tabular-nums">0</div>
+            </div>
+            <div class="bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm rounded-xl py-1.5 px-2 border border-sky-200/80 dark:border-noroo-border shadow-sm text-center">
+                <div class="text-[10px] font-bold text-slate-400">SET / 이벤트까지</div>
+                <div class="text-sm sm:text-base font-black text-emerald-500 tabular-nums">
+                    SET <span id="ui-set">1</span>
+                    <span id="ui-lines-left" class="text-[10px] font-semibold text-slate-400">(5줄)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 중앙 보드 + 우측 크리스마스 트리 & NEXT 패널 -->
+        <div class="flex items-stretch justify-center gap-2.5">
+            <!-- 10x20 도장 부스 게임 보드 -->
+            <div id="board-wrapper" class="relative h-[52vh] max-h-[440px] min-h-[320px] aspect-[1/2] bg-slate-900 rounded-2xl p-1.5 border-2 border-sky-300/70 dark:border-sky-700/80 shadow-xl shadow-sky-950/30 flex items-center justify-center">
+                <canvas id="game-canvas" class="w-full h-full rounded-xl block bg-[#06101E]"></canvas>
+
+                <!-- 시작 / 일시정지 오버레이 -->
+                <div id="overlay-start" class="absolute inset-0 rounded-xl bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+                    <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-bold mb-2">
+                        <span>🎄 12월 크리스마스 스페셜 에디션</span>
+                    </div>
+                    <h1 id="overlay-title" class="text-lg sm:text-xl font-black text-white leading-snug mb-1.5">
+                        <span class="text-sky-400">WATER-Q</span> & <span class="text-amber-400">ONE-Q</span><br>컬러 블록 챌린지
+                    </h1>
+                    <p id="overlay-desc" class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        5줄을 완성할 때마다 <strong class="text-amber-300">1 SET</strong> 클리어!<br>
+                        신나는 캐롤과 함께 최고 점수를 카페에 자랑하세요.
+                    </p>
+                    <button id="btn-start-game" type="button" class="btn-metallic w-full max-w-[190px] py-3 px-4 rounded-xl font-black text-sm text-white bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 shadow-lg shadow-rose-500/30">
+                        🎄 챌린지 시작하기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 우측 사이드바: NEXT 칩 + 크리스마스 트리 + 카페 인증 버튼 -->
+            <div class="w-24 sm:w-28 flex flex-col justify-between gap-2">
+                <!-- NEXT COLOR CHIP -->
+                <div class="bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm rounded-2xl p-2 border border-sky-200/80 dark:border-noroo-border shadow-sm flex flex-col items-center">
+                    <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase mb-1">NEXT CHIP</span>
+                    <div class="w-16 h-14 sm:w-20 sm:h-16 bg-slate-900 rounded-xl flex items-center justify-center border border-slate-700/80">
+                        <canvas id="next-canvas" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- 반짝이는 WATER-Q × ONE-Q 크리스마스 트리 카드 -->
+                <button id="btn-xmas-tree" type="button" title="트리를 터치하면 캐롤 종소리가 울립니다!" class="btn-metallic bg-gradient-to-b from-slate-900 via-[#0B1D33] to-[#081526] rounded-2xl p-2 border border-emerald-500/40 shadow-md flex-1 flex flex-col items-center justify-center relative overflow-hidden">
+                    <span class="absolute top-2 left-2.5 w-1 h-1 rounded-full bg-white/70"></span>
+                    <span class="absolute top-5 right-3 w-1.5 h-1.5 rounded-full bg-sky-300/60"></span>
+                    <span class="absolute bottom-7 left-3 w-1 h-1 rounded-full bg-white/50"></span>
+
+                    <svg class="w-16 h-20 sm:w-20 sm:h-24 overflow-visible" viewBox="0 0 100 115" fill="none">
+                        <!-- 눈 언덕 -->
+                        <ellipse cx="50" cy="106" rx="38" ry="6" fill="#E0F2FE" fill-opacity="0.85"/>
+                        <!-- 나무 기둥 -->
+                        <rect x="44" y="90" width="12" height="15" rx="2" fill="#78350F"/>
+                        <!-- 3단 트리 잎 -->
+                        <path d="M50 42 L16 92 H84 Z" fill="#047857"/>
+                        <path d="M50 42 L16 92 H50 Z" fill="#059669"/>
+                        <path d="M50 26 L22 68 H78 Z" fill="#059669"/>
+                        <path d="M50 26 L22 68 H50 Z" fill="#10B981"/>
+                        <path d="M50 13 L29 45 H71 Z" fill="#10B981"/>
+                        <path d="M50 13 L29 45 H50 Z" fill="#34D399"/>
+                        <!-- 눈 덮인 가지 라인 -->
+                        <path d="M35 45 Q42 48 50 44 Q58 48 65 45" stroke="#F0F9FF" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M27 68 Q38 72 50 67 Q62 72 73 68" stroke="#F0F9FF" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- 꼭대기 황금 별 -->
+                        <polygon class="xmas-star" points="50,2 53,9 61,9 55,14 57,21 50,17 43,21 45,14 39,9 47,9" fill="#FBBF24"/>
+                        <!-- 반짝이는 오너먼트 볼 -->
+                        <circle class="xmas-bulb-1" cx="44" cy="34" r="3.2" fill="#38BDF8"/>
+                        <circle class="xmas-bulb-2" cx="56" cy="38" r="3" fill="#FBBF24"/>
+                        <circle class="xmas-bulb-3" cx="38" cy="57" r="3.5" fill="#F37021"/>
+                        <circle class="xmas-bulb-1" cx="52" cy="53" r="3.2" fill="#F43F5E"/>
+                        <circle class="xmas-bulb-2" cx="63" cy="60" r="3.2" fill="#38BDF8"/>
+                        <circle class="xmas-bulb-3" cx="31" cy="81" r="3.8" fill="#FBBF24"/>
+                        <circle class="xmas-bulb-1" cx="46" cy="77" r="3.5" fill="#38BDF8"/>
+                        <circle class="xmas-bulb-2" cx="59" cy="82" r="3.8" fill="#F37021"/>
+                        <circle class="xmas-bulb-3" cx="70" cy="84" r="3.2" fill="#F43F5E"/>
+                        <!-- 트리 하단 선물 상자 -->
+                        <rect x="24" y="95" width="13" height="10" rx="2" fill="#0284C7"/>
+                        <rect x="29.5" y="95" width="2" height="10" fill="#FDE047"/>
+                        <rect x="63" y="96" width="12" height="9" rx="2" fill="#F37021"/>
+                        <rect x="68" y="96" width="2" height="9" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="text-[9px] font-black tracking-tight text-amber-300 mt-0.5">MERRY X-MAS</span>
+                </button>
+
+                <!-- 카페 댓글 점수 인증 버튼 -->
+                <button id="btn-open-cert-side" type="button" class="btn-metallic bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-700 dark:text-amber-300 rounded-2xl p-2 text-center transition backdrop-blur-sm">
+                    <div class="text-sm leading-none mb-0.5">🏆</div>
+                    <div class="text-[11px] font-black leading-tight">점수 인증<br>자랑하기</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 하단 모바일/터치 인체공학 5버튼 컨트롤러 -->
+        <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+            <button id="ctrl-left" type="button" class="btn-metallic bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm border border-slate-300 dark:border-slate-700 rounded-2xl py-3 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-base font-black leading-none">◀</span>
+                <span class="text-[10px] font-bold text-slate-400 mt-1">좌</span>
+            </button>
+            <button id="ctrl-rotate" type="button" class="btn-metallic bg-sky-500/15 dark:bg-sky-500/20 backdrop-blur-sm border border-sky-400/50 rounded-2xl py-3 flex flex-col items-center justify-center shadow-sm text-sky-600 dark:text-sky-300">
+                <span class="text-base font-black leading-none">🔄</span>
+                <span class="text-[10px] font-bold mt-1">회전</span>
+            </button>
+            <button id="ctrl-right" type="button" class="btn-metallic bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm border border-slate-300 dark:border-slate-700 rounded-2xl py-3 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-base font-black leading-none">▶</span>
+                <span class="text-[10px] font-bold text-slate-400 mt-1">우</span>
+            </button>
+            <button id="ctrl-down" type="button" class="btn-metallic bg-white/90 dark:bg-noroo-panel/90 backdrop-blur-sm border border-slate-300 dark:border-slate-700 rounded-2xl py-3 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-base font-black leading-none">▼</span>
+                <span class="text-[10px] font-bold text-slate-400 mt-1">소프트</span>
+            </button>
+            <button id="ctrl-drop" type="button" class="btn-metallic bg-amber-500/15 dark:bg-amber-500/20 backdrop-blur-sm border border-amber-400/50 rounded-2xl py-3 flex flex-col items-center justify-center shadow-sm text-amber-600 dark:text-amber-300">
+                <span class="text-base font-black leading-none">⏬</span>
+                <span class="text-[10px] font-bold mt-1">하드드롭</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- 하단 푸터 & 관리자 설정 버튼 -->
+    <footer class="relative z-10 w-full max-w-lg mx-auto px-3 py-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 border-t border-sky-200/70 dark:border-sky-900/60">
+        <span>❄️ © NOROO PAINT. WATER-Q & ONE-Q</span>
+        <button id="btn-admin-video" type="button" class="underline hover:text-sky-400 transition font-medium">관리자 영상·음악 설정</button>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 1: SET 클리어 시 홍보 영상 & 이벤트 프로모션 팝업 -->
+    <!-- ===================================================================== -->
+    <div id="modal-set-clear" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="w-full max-w-md bg-white dark:bg-noroo-panel rounded-3xl border-2 border-sky-400/60 shadow-2xl overflow-hidden">
+            <!-- 상단 축하 헤더 -->
+            <div class="bg-gradient-to-r from-sky-600 via-blue-600 to-amber-500 px-5 py-3.5 text-white flex items-center justify-between">
+                <div>
+                    <div class="text-[11px] font-extrabold tracking-wider uppercase opacity-90">STAGE CLEAR BONUS</div>
+                    <h2 id="promo-set-title" class="text-lg font-black">🎉 SET 1 클리어 달성!</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/20 text-xs font-black">+500 PTS</span>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+                <!-- 홍보 영상 컨테이너 (유튜브/직접 MP4 설정 시 재생, 미설정 시 인터랙티브 배너) -->
+                <div id="promo-media-container" class="w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 relative flex items-center justify-center">
+                    <!-- 기본 내장 WATER-Q & ONE-Q 인터랙티브 프로모션 쇼케이스 -->
+                    <div id="promo-default-banner" class="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-br from-[#06152B] via-[#0B2547] to-[#1A1A2E] text-white relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent w-1/2 animate-coat-sweep pointer-events-none"></div>
+
+                        <div class="flex items-center justify-between relative z-10">
+                            <span class="px-2 py-0.5 rounded bg-noroo-orange text-[10px] font-black tracking-wider">NOROO PAINT</span>
+                            <span class="text-[11px] font-bold text-amber-300">🎄 12월 워터큐 카페 특별 프로모션</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 my-auto relative z-10">
+                            <div class="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/40">
+                                <div class="font-display font-black text-sky-300 text-sm">WATER-Q</div>
+                                <div class="text-[11px] text-slate-200 mt-0.5 leading-snug">탁월한 은폐력과 정밀한 조색의 친환경 수용성 베이스코트</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40">
+                                <div class="font-display font-black text-amber-300 text-sm">ONE-Q</div>
+                                <div class="text-[11px] text-slate-200 mt-0.5 leading-snug">압도적 고광택과 초속건 작업성을 자랑하는 하이솔리드 클리어</div>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-center text-sky-200 font-medium relative z-10">
+                            ✨ 완성도 높은 보수 도장의 기준, WATER-Q × ONE-Q 시스템
+                        </div>
+                    </div>
+
+                    <!-- 커스텀 유튜브 / 비디오 플레이어 영역 -->
+                    <div id="promo-custom-player" class="hidden w-full h-full"></div>
+                </div>
+
+                <p class="text-xs text-slate-600 dark:text-slate-300 text-center leading-relaxed">
+                    다음 세트에서는 블록 속도가 조금 더 빨라집니다!<br>
+                    계속 도전하여 워터큐 카페 명예의 전당에 이름을 올려보세요.
+                </p>
+
+                <button id="btn-continue-game" type="button" class="btn-metallic w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg shadow-sky-500/30">
+                    ▶ 다음 SET 계속 도전하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 2: 최고 점수 저장 & 네이버 카페 댓글 인증 / PNG 인증샷 발급 -->
+    <!-- ===================================================================== -->
+    <div id="modal-gameover" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="w-full max-w-md bg-white dark:bg-noroo-panel rounded-3xl border-2 border-amber-400/60 shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 via-[#0F2744] to-slate-900 px-5 py-4 text-white border-b border-slate-700 flex items-center justify-between">
+                <div>
+                    <span id="gameover-badge" class="inline-block px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black mb-1">
+                        🏆 OFFICIAL RECORD
+                    </span>
+                    <h2 id="gameover-title" class="text-lg font-black">챌린지 기록 인증서</h2>
+                </div>
+                <button id="btn-close-cert" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+
+            <div class="p-4 space-y-3">
+                <!-- 점수 요약 박스 -->
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-slate-900/90 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">이번 점수</div>
+                        <div id="cert-current-score" class="text-base font-black text-sky-500 tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">내 최고기록</div>
+                        <div id="cert-best-score" class="text-base font-black text-amber-500 tabular-nums">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">달성 SET</div>
+                        <div id="cert-best-set" class="text-base font-black text-emerald-500 tabular-nums">SET 1</div>
+                    </div>
+                </div>
+
+                <!-- 카페 닉네임 입력 -->
+                <div>
+                    <label for="input-nickname" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                        네이버 카페 닉네임 (인증서 및 댓글에 표기됩니다)
+                    </label>
+                    <input type="text" id="input-nickname" maxlength="16" placeholder="예: 워터큐마스터" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-sky-500">
+                </div>
+
+                <!-- 댓글 복사 & PNG 인증샷 저장 버튼 -->
+                <div class="space-y-2 pt-1">
+                    <button id="btn-copy-comment" type="button" class="btn-metallic w-full py-3 rounded-xl font-black text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-md">
+                        📋 카페 댓글용 기록 복사하기
+                    </button>
+                    <button id="btn-download-cert" type="button" class="btn-metallic w-full py-3 rounded-xl font-black text-xs sm:text-sm text-slate-900 bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 shadow-md">
+                        📸 인증샷 이미지 저장 (PNG)
+                    </button>
+                </div>
+
+                <!-- 다시 플레이 버튼 -->
+                <button id="btn-restart-game" type="button" class="btn-metallic w-full py-2.5 rounded-xl font-bold text-xs text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                    🔄 새 게임 다시 도전하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 3: 카페 운영진용 홍보 영상 & BGM 커스텀 설정 모달 -->
+    <!-- ===================================================================== -->
+    <div id="modal-admin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="w-full max-w-md bg-white dark:bg-noroo-panel rounded-3xl border border-slate-300 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-black text-sm">⚙️ 카페 운영자 홍보 영상 · 배경음악 설정</h3>
+                <button id="btn-close-admin" type="button" class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+
+            <div class="p-4 space-y-3.5 max-h-[80vh] overflow-y-auto">
+                <!-- SET 클리어 홍보 영상 URL 등록 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div class="text-xs font-black text-amber-600 dark:text-amber-400">🎬 SET 클리어 시 재생할 홍보 영상 URL</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        유튜브 링크(일반/쇼츠) 또는 MP4 영상 주소를 입력하면 1 SET 클리어마다 팝업에서 자동 재생됩니다. 비워두면 기본 WATER-Q/ONE-Q 홍보 배너가 표시됩니다.
+                    </p>
+                    <input type="url" id="input-video-url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500">
+                    <div class="flex gap-2">
+                        <button id="btn-save-video" type="button" class="flex-1 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+                            영상 링크 저장
+                        </button>
+                        <button id="btn-reset-video" type="button" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold transition">
+                            기본 배너 복원
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 배경음악(BGM) 테마 및 커스텀 파일 설정 -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-sky-600 dark:text-sky-400">🎵 게임 배경음악 (BGM) 설정</span>
+                        <span id="bgm-current-label" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">🎄 징글벨 캐롤</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-preset-xmas" type="button" class="py-1.5 px-2 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-600 dark:text-rose-300 font-bold text-[11px] transition">
+                            🎄 징글벨 캐롤
+                        </button>
+                        <button id="btn-preset-arcade" type="button" class="py-1.5 px-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px] transition">
+                            🕹️ 신스 아케이드
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-slate-500 shrink-0">볼륨</span>
+                        <input type="range" id="input-bgm-volume" min="0" max="100" value="55" class="w-full accent-sky-500 cursor-pointer">
+                        <span id="bgm-volume-val" class="text-[11px] font-bold w-8 text-right tabular-nums">55%</span>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <label class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-700 dark:text-amber-300 font-bold text-[11px] text-center cursor-pointer transition">
+                            📂 내 음원(MP3/WAV) 넣기
+                            <input type="file" id="input-custom-bgm" accept="audio/*" class="hidden">
+                        </label>
+                        <button id="btn-reset-bgm" type="button" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-[11px] font-bold transition">
+                            캐롤 복원
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 배너 -->
+    <div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+        <div id="toast-msg" class="px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs font-bold border border-sky-400/50 shadow-xl whitespace-nowrap"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 게임 로직, 오디오 합성, 눈송이 배경, 인증서 PNG 생성 스크립트 -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 1. 사운드 & 크리스마스 캐롤 / 아케이드 BGM 엔진 (Web Audio API) ---
+        const SoundEngine = (() => {
+            let ctx = null;
+            let sfxMuted = false;
+            let bgmMuted = false;
+            let bgmVolume = 0.55;
+
+            let bgmTimer = null;
+            let isBgmPlaying = false;
+            let stepIndex = 0;
+            let currentTempoMultiplier = 1.0;
+            let currentPreset = 'xmas'; // 'xmas' | 'arcade'
+
+            let customAudio = null;
+            let customAudioName = '';
+
+            // 징글벨 (Jingle Bells) 멜로디 & 베이스 시퀀스
+            const XMAS_MELODY = [
+                659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+                659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+                659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+                659.25, 0, 0, 0, 0, 0, 0, 0,
+                698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+                698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
+                659.25, 0, 587.33, 0, 587.33, 0, 659.25, 0,
+                587.33, 0, 0, 0, 783.99, 0, 0, 0,
+                659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+                659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+                659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+                659.25, 0, 0, 0, 0, 0, 0, 0,
+                698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+                698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
+                783.99, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+                523.25, 0, 0, 0, 783.99, 0, 523.25, 0
+            ];
+
+            const XMAS_BASS = [
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 164.81, 0, 196.00, 0, 130.81, 0,
+                174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                146.83, 0, 220.00, 0, 146.83, 0, 220.00, 0,
+                196.00, 0, 146.83, 0, 196.00, 0, 246.94, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                130.81, 0, 164.81, 0, 196.00, 0, 130.81, 0,
+                174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+                196.00, 0, 246.94, 0, 196.00, 0, 146.83, 0,
+                130.81, 0, 196.00, 0, 130.81, 0, 0, 0
+            ];
+
+            // 신스 아케이드 BGM 시퀀스
+            const ARCADE_MELODY = [
+                523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25,
+                587.33, 0, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25,
+                698.46, 880.00, 1046.50, 0, 880.00, 698.46, 659.25, 523.25,
+                587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 523.25, 0
+            ];
+
+            const ARCADE_BASS = [
+                130.81, 130.81, 261.63, 130.81, 130.81, 130.81, 261.63, 196.00,
+                146.83, 146.83, 293.66, 146.83, 196.00, 196.00, 392.00, 246.94,
+                174.61, 174.61, 349.23, 174.61, 164.81, 164.81, 329.63, 164.81,
+                146.83, 146.83, 196.00, 196.00, 130.81, 196.00, 261.63, 0
+            ];
+
+            function init() {
+                try {
+                    if (!ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) ctx = new AudioCtx();
+                    }
+                    if (ctx && ctx.state === 'suspended') {
+                        ctx.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playTone(freq, type, duration, vol = 0.12, slideFreq = null) {
+                if (sfxMuted) return;
+                init();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+
+            function playBgmStep() {
+                if (!isBgmPlaying || bgmMuted || bgmVolume <= 0) return;
+                init();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const isXmas = currentPreset === 'xmas';
+                const melArr = isXmas ? XMAS_MELODY : ARCADE_MELODY;
+                const bassArr = isXmas ? XMAS_BASS : ARCADE_BASS;
+
+                const melFreq = melArr[stepIndex % melArr.length];
+                const bassFreq = bassArr[stepIndex % bassArr.length];
+
+                try {
+                    if (melFreq > 0) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = isXmas ? 'sine' : 'square';
+                        osc.frequency.setValueAtTime(melFreq, now);
+
+                        const peakVol = (isXmas ? 0.11 : 0.055) * bgmVolume;
+                        const decayTime = isXmas ? 0.28 : 0.16;
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(peakVol, now + 0.012);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + decayTime);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + decayTime + 0.02);
+
+                        if (isXmas) {
+                            const chimeOsc = ctx.createOscillator();
+                            const chimeGain = ctx.createGain();
+                            chimeOsc.type = 'triangle';
+                            chimeOsc.frequency.setValueAtTime(melFreq * 2, now);
+                            chimeGain.gain.setValueAtTime(0.028 * bgmVolume, now);
+                            chimeGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.14);
+                            chimeOsc.connect(chimeGain);
+                            chimeGain.connect(ctx.destination);
+                            chimeOsc.start(now);
+                            chimeOsc.stop(now + 0.15);
+                        }
+                    }
+
+                    if (bassFreq > 0) {
+                        const bOsc = ctx.createOscillator();
+                        const bGain = ctx.createGain();
+                        bOsc.type = 'triangle';
+                        bOsc.frequency.setValueAtTime(bassFreq, now);
+                        bGain.gain.setValueAtTime(0.095 * bgmVolume, now);
+                        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                        bOsc.connect(bGain);
+                        bGain.connect(ctx.destination);
+                        bOsc.start(now);
+                        bOsc.stop(now + 0.19);
+                    }
+
+                    if (stepIndex % 2 === 1) {
+                        const hiOsc = ctx.createOscillator();
+                        const hiGain = ctx.createGain();
+                        hiOsc.type = isXmas ? 'sine' : 'sawtooth';
+                        hiOsc.frequency.setValueAtTime(isXmas ? 5800 : 4200, now);
+                        hiGain.gain.setValueAtTime((isXmas ? 0.018 : 0.012) * bgmVolume, now);
+                        hiGain.gain.exponentialRampToValueAtTime(0.0005, now + (isXmas ? 0.055 : 0.03));
+                        hiOsc.connect(hiGain);
+                        hiGain.connect(ctx.destination);
+                        hiOsc.start(now);
+                        hiOsc.stop(now + 0.06);
+                    }
+                } catch (e) {}
+
+                stepIndex++;
+            }
+
+            function scheduleBgmLoop() {
+                if (bgmTimer) clearInterval(bgmTimer);
+                const baseMs = currentPreset === 'xmas' ? 142 : 112;
+                const stepMs = Math.max(82, Math.round(baseMs / currentTempoMultiplier));
+                bgmTimer = setInterval(playBgmStep, stepMs);
+            }
+
+            function startBgm() {
+                init();
+                isBgmPlaying = true;
+                if (bgmMuted) return;
+
+                if (customAudio) {
+                    customAudio.volume = bgmVolume;
+                    customAudio.play().catch(() => {});
+                } else {
+                    scheduleBgmLoop();
+                }
+            }
+
+            function pauseBgm() {
+                isBgmPlaying = false;
+                if (bgmTimer) {
+                    clearInterval(bgmTimer);
+                    bgmTimer = null;
+                }
+                if (customAudio) {
+                    customAudio.pause();
+                }
+            }
+
+            function toggleBgmMute() {
+                bgmMuted = !bgmMuted;
+                if (bgmMuted) {
+                    if (bgmTimer) clearInterval(bgmTimer);
+                    if (customAudio) customAudio.pause();
+                } else if (isBgmPlaying) {
+                    startBgm();
+                }
+                return bgmMuted;
+            }
+
+            function toggleSfxMute() {
+                sfxMuted = !sfxMuted;
+                return sfxMuted;
+            }
+
+            function setTempoMultiplier(mult) {
+                currentTempoMultiplier = mult;
+                if (isBgmPlaying && !bgmMuted && !customAudio) {
+                    scheduleBgmLoop();
+                }
+            }
+
+            function setBgmVolume(vol) {
+                bgmVolume = Math.max(0, Math.min(1, vol));
+                if (customAudio) customAudio.volume = bgmVolume;
+            }
+
+            function setBgmPreset(preset) {
+                currentPreset = preset;
+                stepIndex = 0;
+                resetToDefaultBgm();
+            }
+
+            function loadCustomBgmFile(file) {
+                if (!file) return;
+                if (bgmTimer) clearInterval(bgmTimer);
+                if (customAudio) {
+                    customAudio.pause();
+                    URL.revokeObjectURL(customAudio.src);
+                }
+                const url = URL.createObjectURL(file);
+                customAudio = new Audio(url);
+                customAudio.loop = true;
+                customAudio.volume = bgmVolume;
+                customAudioName = file.name;
+                if (isBgmPlaying && !bgmMuted) {
+                    customAudio.play().catch(() => {});
+                }
+            }
+
+            function resetToDefaultBgm() {
+                if (customAudio) {
+                    customAudio.pause();
+                    URL.revokeObjectURL(customAudio.src);
+                    customAudio = null;
+                    customAudioName = '';
+                }
+                if (isBgmPlaying && !bgmMuted) {
+                    scheduleBgmLoop();
+                }
+            }
+
+            return {
+                move: () => playTone(280, 'triangle', 0.05, 0.08),
+                rotate: () => playTone(440, 'sine', 0.08, 0.1, 620),
+                drop: () => playTone(160, 'sine', 0.11, 0.16, 75),
+                treeChime: () => {
+                    [783.99, 987.77, 1174.66, 1567.98].forEach((n, i) => {
+                        setTimeout(() => playTone(n, 'sine', 0.24, 0.1), i * 65);
+                    });
+                },
+                clear: (lines) => {
+                    const notes = lines >= 4 ? [523, 659, 784, 1046] : [523, 659, 784];
+                    notes.forEach((n, i) => setTimeout(() => playTone(n, 'triangle', 0.15, 0.13), i * 55));
+                },
+                setClear: () => {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+                        setTimeout(() => playTone(n, 'sine', 0.28, 0.15), i * 75);
+                    });
+                },
+                gameOver: () => {
+                    [440, 392, 349, 293].forEach((n, i) => setTimeout(() => playTone(n, 'sawtooth', 0.22, 0.1), i * 110));
+                },
+                startBgm,
+                pauseBgm,
+                toggleBgmMute,
+                toggleSfxMute,
+                setTempoMultiplier,
+                setBgmVolume,
+                setBgmPreset,
+                loadCustomBgmFile,
+                resetToDefaultBgm
+            };
+        })();
+
+        // --- 2. 전체 화면 눈 내리는 겨울 배경 파티클 엔진 ---
+        const SnowfallEngine = (() => {
+            const snowCanvas = document.getElementById('snow-canvas');
+            const sCtx = snowCanvas.getContext('2d');
+            let flakes = [];
+            let width = 0;
+            let height = 0;
+            let rafId = null;
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                snowCanvas.width = Math.floor(width * dpr);
+                snowCanvas.height = Math.floor(height * dpr);
+                sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function createFlake(startTop = false) {
+                return {
+                    x: Math.random() * width,
+                    y: startTop ? -10 : Math.random() * height,
+                    r: Math.random() * 2.8 + 1.1,
+                    speedY: Math.random() * 1.1 + 0.45,
+                    driftAngle: Math.random() * Math.PI * 2,
+                    driftSpeed: Math.random() * 0.02 + 0.008,
+                    opacity: Math.random() * 0.55 + 0.3
+                };
+            }
+
+            function init() {
+                resize();
+                const count = Math.min(65, Math.max(35, Math.floor(width / 10)));
+                flakes = Array.from({ length: count }, () => createFlake(false));
+                if (rafId) cancelAnimationFrame(rafId);
+                loop();
+            }
+
+            function loop() {
+                sCtx.clearRect(0, 0, width, height);
+                const isDark = document.documentElement.classList.contains('dark');
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.driftAngle += f.driftSpeed;
+                    f.x += Math.sin(f.driftAngle) * 0.55;
+
+                    if (f.y > height + 8) {
+                        flakes[i] = createFlake(true);
+                        continue;
+                    }
+                    if (f.x > width + 8) f.x = -8;
+                    if (f.x < -8) f.x = width + 8;
+
+                    sCtx.beginPath();
+                    sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    sCtx.fillStyle = isDark
+                        ? `rgba(240, 249, 255, ${f.opacity})`
+                        : `rgba(14, 165, 233, ${f.opacity * 0.55})`;
+                    sCtx.fill();
+                }
+
+                rafId = requestAnimationFrame(loop);
+            }
+
+            return { init, resize };
+        })();
+
+        // --- 3. 게임 상수 & 노루페인트 컬러칩 팔레트 ---
+        const COLS = 10;
+        const ROWS = 20;
+        const LINES_PER_SET = 5;
+
+        const COLOR_CHIPS = [
+            null,
+            { main: '#00A8E8', light: '#7DD3FC', dark: '#0369A1', label: 'WQ' }, // I: WATER-Q 시안
+            { main: '#2563EB', light: '#93C5FD', dark: '#1E3A8A', label: 'BL' }, // J: 로열 블루
+            { main: '#F37021', light: '#FDBA74', dark: '#9A3412', label: 'NR' }, // L: NOROO 오렌지
+            { main: '#F59E0B', light: '#FDE68A', dark: '#B45309', label: '1Q' }, // O: ONE-Q 골드
+            { main: '#10B981', light: '#6EE7B7', dark: '#065F46', label: 'EM' }, // S: 에메랄드 그린
+            { main: '#8B5CF6', light: '#C4B5FD', dark: '#4C1D95', label: 'PR' }, // T: 퍼플 펄
+            { main: '#F43F5E', light: '#FDA4AF', dark: '#9F1239', label: 'RB' }  // Z: 루비 레드
+        ];
+
+        const SHAPES = [
+            [],
+            [[0,0,0,0], [1,1,1,1], [0,0,0,0], [0,0,0,0]], // I
+            [[2,0,0], [2,2,2], [0,0,0]],                   // J
+            [[0,0,3], [3,3,3], [0,0,0]],                   // L
+            [[4,4], [4,4]],                               // O
+            [[0,5,5], [5,5,0], [0,0,0]],                   // S
+            [[0,6,0], [6,6,6], [0,0,0]],                   // T
+            [[7,7,0], [0,7,7], [0,0,0]]                    // Z
+        ];
+
+        // --- 4. 게임 상태 변수 ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const nextCanvas = document.getElementById('next-canvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        let board = createEmptyBoard();
+        let currentPiece = null;
+        let nextPiece = null;
+        let score = 0;
+        let linesCleared = 0;
+        let currentSet = 1;
+
+        let isRunning = false;
+        let isPaused = false;
+        let isGameOver = false;
+
+        let dropCounter = 0;
+        let dropInterval = 780;
+        let lastTime = 0;
+        let rafId = null;
+
+        // 로컬 저장소(최고 점수, 닉네임, 홍보 영상 URL)
+        let bestScore = Number(localStorage.getItem('wq_best_score') || 0);
+        let bestSet = Number(localStorage.getItem('wq_best_set') || 1);
+        let savedNickname = localStorage.getItem('wq_nickname') || '';
+        let promoVideoUrl = localStorage.getItem('wq_promo_video') || '';
+
+        // UI 요소 참조
+        const uiScore = document.getElementById('ui-score');
+        const uiBest = document.getElementById('ui-best');
+        const uiSet = document.getElementById('ui-set');
+        const uiLinesLeft = document.getElementById('ui-lines-left');
+        const overlayStart = document.getElementById('overlay-start');
+
+        function createEmptyBoard() {
+            return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        }
+
+        function createPiece(typeId) {
+            const shape = SHAPES[typeId].map(row => [...row]);
+            return {
+                type: typeId,
+                matrix: shape,
+                x: Math.floor((COLS - shape[0].length) / 2),
+                y: 0
+            };
+        }
+
+        function randomPiece() {
+            const id = Math.floor(Math.random() * 7) + 1;
+            return createPiece(id);
+        }
+
+        // --- 5. 반응형 캔버스 해상도 동기화 ---
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.floor(rect.width * dpr);
+                canvas.height = Math.floor(rect.height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            const nRect = nextCanvas.getBoundingClientRect();
+            if (nRect.width > 0 && nRect.height > 0) {
+                nextCanvas.width = Math.floor(nRect.width * dpr);
+                nextCanvas.height = Math.floor(nRect.height * dpr);
+                nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            draw();
+            drawNextPiece();
+        }
+
+        // --- 6. 고광택 클리어코트 컬러칩 블록 렌더링 ---
+        function drawColorBlock(context, gx, gy, size, typeId, isGhost = false) {
+            const chip = COLOR_CHIPS[typeId];
+            if (!chip) return;
+
+            const pad = 1.2;
+            const x = gx * size + pad;
+            const y = gy * size + pad;
+            const w = size - pad * 2;
+            const h = size - pad * 2;
+            const r = Math.max(3, size * 0.18);
+
+            if (isGhost) {
+                context.save();
+                context.strokeStyle = chip.light;
+                context.globalAlpha = 0.35;
+                context.lineWidth = 1.5;
+                roundRect(context, x + 1, y + 1, w - 2, h - 2, r);
+                context.stroke();
+                context.restore();
+                return;
+            }
+
+            // 메탈릭 그라데이션 채우기
+            const grad = context.createLinearGradient(x, y, x + w, y + h);
+            grad.addColorStop(0, chip.light);
+            grad.addColorStop(0.45, chip.main);
+            grad.addColorStop(1, chip.dark);
+
+            context.fillStyle = grad;
+            roundRect(context, x, y, w, h, r);
+            context.fill();
+
+            // 상단 클리어코트 유리 광택 하이라이트
+            context.fillStyle = 'rgba(255, 255, 255, 0.34)';
+            roundRect(context, x + 2, y + 2, w - 4, h * 0.34, r * 0.6);
+            context.fill();
+
+            // 외곽 엣지 테두리
+            context.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            context.lineWidth = 1;
+            roundRect(context, x, y, w, h, r);
+            context.stroke();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.arcTo(x + w, y, x + w, y + h, r);
+            c.arcTo(x + w, y + h, x, y + h, r);
+            c.arcTo(x, y + h, x, y, r);
+            c.arcTo(x, y, x + w, y, r);
+            c.closePath();
+        }
+
+        function draw() {
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+            if (!width || !height) return;
+
+            const cellSize = width / COLS;
+
+            // 겨울 밤 도장 부스 배경
+            ctx.fillStyle = '#06101E';
+            ctx.fillRect(0, 0, width, height);
+
+            // 그리드 눈금
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+            ctx.lineWidth = 1;
+            for (let c = 1; c < COLS; c++) {
+                ctx.beginPath();
+                ctx.moveTo(c * cellSize, 0);
+                ctx.lineTo(c * cellSize, height);
+                ctx.stroke();
+            }
+            for (let r = 1; r < ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(0, r * cellSize);
+                ctx.lineTo(width, r * cellSize);
+                ctx.stroke();
+            }
+
+            // 고정된 보드 블록 그리기
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c] !== 0) {
+                        drawColorBlock(ctx, c, r, cellSize, board[r][c]);
+                    }
+                }
+            }
+
+            // 현재 떨어지는 블록 & 고스트 블록
+            if (currentPiece && !isGameOver) {
+                const ghostY = getGhostY();
+                currentPiece.matrix.forEach((row, r) => {
+                    row.forEach((val, c) => {
+                        if (val !== 0) {
+                            drawColorBlock(ctx, currentPiece.x + c, ghostY + r, cellSize, val, true);
+                            drawColorBlock(ctx, currentPiece.x + c, currentPiece.y + r, cellSize, val, false);
+                        }
+                    });
+                });
+            }
+        }
+
+        function drawNextPiece() {
+            const width = nextCanvas.clientWidth;
+            const height = nextCanvas.clientHeight;
+            if (!width || !height) return;
+
+            nextCtx.clearRect(0, 0, width, height);
+            if (!nextPiece) return;
+
+            const m = nextPiece.matrix;
+            const rows = m.length;
+            const cols = m[0].length;
+            const cellSize = Math.min(width / (cols + 1.2), height / (rows + 0.8), 16);
+
+            const offsetX = (width - cols * cellSize) / 2 / cellSize;
+            const offsetY = (height - rows * cellSize) / 2 / cellSize;
+
+            m.forEach((row, r) => {
+                row.forEach((val, c) => {
+                    if (val !== 0) {
+                        drawColorBlock(nextCtx, offsetX + c, offsetY + r, cellSize, val);
+                    }
+                });
+            });
+        }
+
+        // --- 7. 충돌 판정, 회전, 줄 클리어 & SET 이벤트 ---
+        function collide(arena, piece) {
+            const m = piece.matrix;
+            for (let r = 0; r < m.length; r++) {
+                for (let c = 0; c < m[r].length; c++) {
+                    if (m[r][c] !== 0) {
+                        const newX = piece.x + c;
+                        const newY = piece.y + r;
+                        if (newX < 0 || newX >= COLS || newY >= ROWS) return true;
+                        if (newY >= 0 && arena[newY][newX] !== 0) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function getGhostY() {
+            const ghost = {
+                matrix: currentPiece.matrix,
+                x: currentPiece.x,
+                y: currentPiece.y
+            };
+            while (!collide(board, ghost)) {
+                ghost.y++;
+            }
+            return ghost.y - 1;
+        }
+
+        function mergePiece() {
+            currentPiece.matrix.forEach((row, r) => {
+                row.forEach((val, c) => {
+                    if (val !== 0 && currentPiece.y + r >= 0) {
+                        board[currentPiece.y + r][currentPiece.x + c] = val;
+                    }
+                });
+            });
+        }
+
+        function rotateMatrix(matrix) {
+            const N = matrix.length;
+            const result = Array.from({ length: N }, () => Array(N).fill(0));
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    result[c][N - 1 - r] = matrix[r][c];
+                }
+            }
+            return result;
+        }
+
+        function playerRotate() {
+            if (!isRunning || isPaused || isGameOver) return;
+            const oldMatrix = currentPiece.matrix;
+            const oldX = currentPiece.x;
+            currentPiece.matrix = rotateMatrix(currentPiece.matrix);
+
+            // 벽 킥(Wall Kick) 보정
+            const offsets = [0, -1, 1, -2, 2];
+            let valid = false;
+            for (const offset of offsets) {
+                currentPiece.x = oldX + offset;
+                if (!collide(board, currentPiece)) {
+                    valid = true;
+                    break;
+                }
+            }
+
+            if (!valid) {
+                currentPiece.matrix = oldMatrix;
+                currentPiece.x = oldX;
+            } else {
+                SoundEngine.rotate();
+                draw();
+            }
+        }
+
+        function playerMove(dir) {
+            if (!isRunning || isPaused || isGameOver) return;
+            currentPiece.x += dir;
+            if (collide(board, currentPiece)) {
+                currentPiece.x -= dir;
+            } else {
+                SoundEngine.move();
+                draw();
+            }
+        }
+
+        function playerDrop() {
+            if (!isRunning || isPaused || isGameOver) return;
+            currentPiece.y++;
+            if (collide(board, currentPiece)) {
+                currentPiece.y--;
+                lockAndSpawn();
+            } else {
+                dropCounter = 0;
+                draw();
+            }
+        }
+
+        function playerHardDrop() {
+            if (!isRunning || isPaused || isGameOver) return;
+            let dropped = 0;
+            while (!collide(board, currentPiece)) {
+                currentPiece.y++;
+                dropped++;
+            }
+            currentPiece.y--;
+            if (dropped > 1) {
+                addScore((dropped - 1) * 2);
+            }
+            SoundEngine.drop();
+            lockAndSpawn();
+        }
+
+        function lockAndSpawn() {
+            mergePiece();
+            clearLines();
+
+            currentPiece = nextPiece || randomPiece();
+            nextPiece = randomPiece();
+            drawNextPiece();
+
+            if (collide(board, currentPiece)) {
+                handleGameOver();
+            }
+            draw();
+        }
+
+        function clearLines() {
+            let clearedNow = 0;
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (board[r].every(val => val !== 0)) {
+                    board.splice(r, 1);
+                    board.unshift(Array(COLS).fill(0));
+                    clearedNow++;
+                    r++;
+                }
+            }
+
+            if (clearedNow > 0) {
+                const lineScores = [0, 100, 300, 500, 800];
+                addScore((lineScores[clearedNow] || 1000) * currentSet);
+                linesCleared += clearedNow;
+                SoundEngine.clear(clearedNow);
+
+                const newSet = Math.floor(linesCleared / LINES_PER_SET) + 1;
+                if (newSet > currentSet) {
+                    const clearedSetNum = currentSet;
+                    currentSet = newSet;
+                    addScore(500); // SET 보너스
+
+                    // 난이도 & BGM 템포 소폭 상승
+                    dropInterval = Math.max(190, 780 - (currentSet - 1) * 65);
+                    SoundEngine.setTempoMultiplier(Math.min(1.32, 1 + (currentSet - 1) * 0.04));
+
+                    updateDashboard();
+                    openSetClearModal(clearedSetNum);
+                } else {
+                    updateDashboard();
+                }
+            }
+        }
+
+        function addScore(pts) {
+            score += pts;
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('wq_best_score', String(bestScore));
+            }
+            if (currentSet > bestSet) {
+                bestSet = currentSet;
+                localStorage.setItem('wq_best_set', String(bestSet));
+            }
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            uiScore.textContent = score.toLocaleString();
+            uiBest.textContent = bestScore.toLocaleString();
+            uiSet.textContent = String(currentSet);
+            const rem = LINES_PER_SET - (linesCleared % LINES_PER_SET);
+            uiLinesLeft.textContent = `(${rem}줄)`;
+        }
+
+        // --- 8. 메인 게임 루프 ---
+        function gameLoop(time = 0) {
+            if (!isRunning || isPaused || isGameOver) return;
+            const deltaTime = time - lastTime;
+            lastTime = time;
+            dropCounter += deltaTime;
+
+            if (dropCounter > dropInterval) {
+                playerDrop();
+                dropCounter = 0;
+            }
+
+            draw();
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function startNewGame() {
+            board = createEmptyBoard();
+            score = 0;
+            linesCleared = 0;
+            currentSet = 1;
+            dropInterval = 780;
+            dropCounter = 0;
+            isRunning = true;
+            isPaused = false;
+            isGameOver = false;
+
+            currentPiece = randomPiece();
+            nextPiece = randomPiece();
+
+            updateDashboard();
+            resizeCanvases();
+            overlayStart.classList.add('hidden');
+            closeAllModals();
+
+            SoundEngine.setTempoMultiplier(1.0);
+            SoundEngine.startBgm();
+
+            lastTime = performance.now();
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function togglePause() {
+            if (!isRunning || isGameOver) return;
+            isPaused = !isPaused;
+            if (isPaused) {
+                SoundEngine.pauseBgm();
+                document.getElementById('overlay-title').innerHTML = '⏸️ 일시 정지';
+                document.getElementById('overlay-desc').innerHTML = '잠시 휴식 중입니다. 준비되시면 계속 진행하세요!';
+                document.getElementById('btn-start-game').textContent = '▶ 게임 계속하기';
+                overlayStart.classList.remove('hidden');
+            } else {
+                overlayStart.classList.add('hidden');
+                SoundEngine.startBgm();
+                lastTime = performance.now();
+                rafId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function handleGameOver() {
+            isGameOver = true;
+            isRunning = false;
+            SoundEngine.pauseBgm();
+            SoundEngine.gameOver();
+            openCertModal(true);
+        }
+
+        // --- 9. SET 클리어 프로모션 영상 / 배너 모달 ---
+        function parseYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            try {
+                const u = new URL(url.trim());
+                let videoId = '';
+                if (u.hostname.includes('youtu.be')) {
+                    videoId = u.pathname.slice(1);
+                } else if (u.pathname.includes('/shorts/')) {
+                    videoId = u.pathname.split('/shorts/')[1].split('/')[0];
+                } else if (u.searchParams.get('v')) {
+                    videoId = u.searchParams.get('v');
+                }
+                if (videoId) {
+                    return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function openSetClearModal(clearedSetNum) {
+            isPaused = true;
+            SoundEngine.pauseBgm();
+            SoundEngine.setClear();
+
+            document.getElementById('promo-set-title').textContent = `🎉 SET ${clearedSetNum} 클리어 달성!`;
+
+            const defaultBanner = document.getElementById('promo-default-banner');
+            const customPlayer = document.getElementById('promo-custom-player');
+            customPlayer.innerHTML = '';
+
+            if (promoVideoUrl) {
+                const ytEmbed = parseYouTubeEmbedUrl(promoVideoUrl);
+                defaultBanner.classList.add('hidden');
+                customPlayer.classList.remove('hidden');
+
+                if (ytEmbed) {
+                    customPlayer.innerHTML = `<iframe class="w-full h-full" src="${ytEmbed}" title="WATER-Q 홍보 영상" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                } else {
+                    customPlayer.innerHTML = `<video class="w-full h-full object-cover" src="${promoVideoUrl}" autoplay controls playsinline></video>`;
+                }
+            } else {
+                customPlayer.classList.add('hidden');
+                defaultBanner.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('modal-set-clear');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('btn-continue-game').addEventListener('click', () => {
+            document.getElementById('promo-custom-player').innerHTML = '';
+            const modal = document.getElementById('modal-set-clear');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            isPaused = false;
+            SoundEngine.startBgm();
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(gameLoop);
+        });
+
+        // --- 10. 카페 댓글 기록 복사 & PNG 인증샷 이미지 발급 ---
+        function generateCertCode(sc, st) {
+            const hash = ((sc * 7 + st * 31 + 2026) % 8999) + 1000;
+            return `WQ-${hash}`;
+        }
+
+        function openCertModal(fromGameOver = false) {
+            if (isRunning && !isPaused && !fromGameOver) {
+                isPaused = true;
+                SoundEngine.pauseBgm();
+            }
+
+            const recordScore = Math.max(score, bestScore);
+            const recordSet = Math.max(currentSet, bestSet);
+
+            document.getElementById('gameover-title').textContent = fromGameOver ? '🏁 게임 종료 · 공식 기록 인증' : '🏆 내 최고기록 카페 인증서';
+            document.getElementById('cert-current-score').textContent = score.toLocaleString();
+            document.getElementById('cert-best-score').textContent = recordScore.toLocaleString();
+            document.getElementById('cert-best-set').textContent = `SET ${recordSet}`;
+            document.getElementById('input-nickname').value = savedNickname;
+
+            const modal = document.getElementById('modal-gameover');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('btn-close-cert').addEventListener('click', () => {
+            const modal = document.getElementById('modal-gameover');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            if (isRunning && isPaused && !isGameOver) {
+                isPaused = false;
+                SoundEngine.startBgm();
+                lastTime = performance.now();
+                rafId = requestAnimationFrame(gameLoop);
+            }
+        });
+
+        document.getElementById('btn-copy-comment').addEventListener('click', () => {
+            const nick = document.getElementById('input-nickname').value.trim() || '워터큐회원';
+            localStorage.setItem('wq_nickname', nick);
+            savedNickname = nick;
+
+            const recordScore = Math.max(score, bestScore);
+            const recordSet = Math.max(currentSet, bestSet);
+            const code = generateCertCode(recordScore, recordSet);
+
+            const commentText =
+`🎄 [노루페인트 WATER-Q & ONE-Q 컬러 블록 챌린지]
+👤 닉네임: ${nick}
+🏆 최고 점수: ${recordScore.toLocaleString()}점 (달성 SET ${recordSet})
+🔐 인증코드: #${code}
+✨ WATER-Q & ONE-Q로 오늘도 완벽 도장!`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = commentText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 카페 댓글용 기록이 복사되었습니다! 게시글에 붙여넣기 하세요.');
+            } catch (e) {
+                showToast('⚠️ 복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+            }
+            document.body.removeChild(tempArea);
+        });
+
+        document.getElementById('btn-download-cert').addEventListener('click', () => {
+            const nick = document.getElementById('input-nickname').value.trim() || '워터큐회원';
+            localStorage.setItem('wq_nickname', nick);
+            savedNickname = nick;
+
+            const recordScore = Math.max(score, bestScore);
+            const recordSet = Math.max(currentSet, bestSet);
+            const code = generateCertCode(recordScore, recordSet);
+
+            // 오프스크린 고해상도 인증서 PNG 생성
+            const certCanvas = document.createElement('canvas');
+            certCanvas.width = 800;
+            certCanvas.height = 440;
+            const cCtx = certCanvas.getContext('2d');
+
+            // 배경 그라데이션
+            const bgGrad = cCtx.createLinearGradient(0, 0, 800, 440);
+            bgGrad.addColorStop(0, '#051124');
+            bgGrad.addColorStop(0.5, '#0B2344');
+            bgGrad.addColorStop(1, '#07172E');
+            cCtx.fillStyle = bgGrad;
+            cCtx.fillRect(0, 0, 800, 440);
+
+            // 테두리 프레임
+            cCtx.strokeStyle = '#38BDF8';
+            cCtx.lineWidth = 4;
+            roundRect(cCtx, 18, 18, 764, 404, 24);
+            cCtx.stroke();
+
+            // 상단 브랜드 배지
+            cCtx.fillStyle = '#F37021';
+            roundRect(cCtx, 48, 46, 132, 34, 10);
+            cCtx.fill();
+            cCtx.fillStyle = '#FFFFFF';
+            cCtx.font = '900 16px "Montserrat", sans-serif';
+            cCtx.fillText('NOROO PAINT', 62, 69);
+
+            cCtx.fillStyle = '#00A8E8';
+            roundRect(cCtx, 192, 46, 112, 34, 10);
+            cCtx.fill();
+            cCtx.fillStyle = '#FFFFFF';
+            cCtx.fillText('WATER-Q', 210, 69);
+
+            cCtx.fillStyle = '#F59E0B';
+            roundRect(cCtx, 316, 46, 98, 34, 10);
+            cCtx.fill();
+            cCtx.fillStyle = '#0F172A';
+            cCtx.fillText('ONE-Q', 336, 69);
+
+            // 타이틀
+            cCtx.fillStyle = '#FFFFFF';
+            cCtx.font = '900 32px "Noto Sans KR", sans-serif';
+            cCtx.fillText('WATER-Q & ONE-Q 컬러 블록 챌린지', 48, 132);
+
+            cCtx.fillStyle = '#7DD3FC';
+            cCtx.font = '700 17px "Noto Sans KR", sans-serif';
+            cCtx.fillText('🎄 12월 크리스마스 스페셜 에디션 | 워터큐 공식 카페 인증서', 48, 162);
+
+            // 눈송이 포인트
+            cCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            [[720, 65, 4], [750, 110, 3], [685, 140, 3.5], [740, 370, 3], [660, 55, 2.5]].forEach(([sx, sy, sr]) => {
+                cCtx.beginPath();
+                cCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+                cCtx.fill();
+            });
+
+            // 기록 카드 박스
+            cCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            roundRect(cCtx, 48, 192, 704, 152, 18);
+            cCtx.fill();
+            cCtx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+            cCtx.lineWidth = 2;
+            cCtx.stroke();
+
+            cCtx.fillStyle = '#94A3B8';
+            cCtx.font = '700 14px "Noto Sans KR", sans-serif';
+            cCtx.fillText('플레이어 닉네임', 80, 232);
+            cCtx.fillText('최고 달성 점수', 330, 232);
+            cCtx.fillText('달성 스테이지', 575, 232);
+
+            cCtx.fillStyle = '#FFFFFF';
+            cCtx.font = '900 28px "Noto Sans KR", sans-serif';
+            cCtx.fillText(nick, 80, 278);
+
+            cCtx.fillStyle = '#FBBF24';
+            cCtx.font = '900 34px "Montserrat", sans-serif';
+            cCtx.fillText(`${recordScore.toLocaleString()} PTS`, 330, 280);
+
+            cCtx.fillStyle = '#34D399';
+            cCtx.font = '900 30px "Montserrat", sans-serif';
+            cCtx.fillText(`SET ${recordSet}`, 575, 278);
+
+            // 하단 인증코드 및 날짜
+            const today = new Date().toLocaleDateString('ko-KR');
+            cCtx.fillStyle = '#CBD5E1';
+            cCtx.font = '700 14px "Noto Sans KR", sans-serif';
+            cCtx.fillText(`발급일: ${today}   |   공식 인증코드: #${code}`, 48, 386);
+
+            // PNG 다운로드 트리거
+            const link = document.createElement('a');
+            link.download = `WATERQ_ONEQ_기록인증_${nick}.png`;
+            link.href = certCanvas.toDataURL('image/png');
+            link.click();
+
+            showToast('📸 인증샷 이미지가 저장되었습니다! 카페 댓글 사진으로 첨부해 주세요.');
+        });
+
+        // --- 11. 토스트 알림 & 전체 UI 이벤트 바인딩 ---
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-msg');
+            text.textContent = msg;
+            box.classList.remove('opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2800);
+        }
+
+        function closeAllModals() {
+            ['modal-set-clear', 'modal-gameover', 'modal-admin'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+        }
+
+        // 시작 & 재시작 버튼
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+            if (isPaused && isRunning && !isGameOver) {
+                togglePause();
+            } else {
+                startNewGame();
+            }
+        });
+        document.getElementById('btn-restart-game').addEventListener('click', startNewGame);
+        document.getElementById('btn-pause').addEventListener('click', togglePause);
+        document.getElementById('btn-open-cert-side').addEventListener('click', () => openCertModal(false));
+
+        // BGM & SFX & 테마 토글
+        document.getElementById('btn-bgm').addEventListener('click', () => {
+            const muted = SoundEngine.toggleBgmMute();
+            const label = document.getElementById('icon-bgm-status');
+            if (muted) {
+                label.textContent = '🔇 OFF';
+                showToast('🔇 배경음악이 꺼졌습니다.');
+            } else {
+                label.textContent = '🎄 캐롤';
+                showToast('🎄 크리스마스 캐롤 BGM이 켜졌습니다.');
+            }
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            const muted = SoundEngine.toggleSfxMute();
+            document.getElementById('icon-sfx-status').textContent = muted ? '🔇' : '🔊';
+            showToast(muted ? '효과음이 꺼졌습니다.' : '효과음이 켜졌습니다.');
+        });
+
+        document.getElementById('btn-theme').addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.getElementById('icon-theme-status').textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // 크리스마스 트리 터치 이벤트
+        document.getElementById('btn-xmas-tree').addEventListener('click', () => {
+            SoundEngine.treeChime();
+            showToast('🎄 메리 크리스마스! WATER-Q & ONE-Q와 따뜻한 연말 되세요!');
+        });
+
+        // 관리자 설정 모달
+        document.getElementById('btn-admin-video').addEventListener('click', () => {
+            document.getElementById('input-video-url').value = promoVideoUrl;
+            const modal = document.getElementById('modal-admin');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+        document.getElementById('btn-close-admin').addEventListener('click', () => {
+            const modal = document.getElementById('modal-admin');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        document.getElementById('btn-save-video').addEventListener('click', () => {
+            promoVideoUrl = document.getElementById('input-video-url').value.trim();
+            localStorage.setItem('wq_promo_video', promoVideoUrl);
+            showToast('🎬 SET 클리어 홍보 영상 설정이 저장되었습니다!');
+        });
+        document.getElementById('btn-reset-video').addEventListener('click', () => {
+            promoVideoUrl = '';
+            localStorage.removeItem('wq_promo_video');
+            document.getElementById('input-video-url').value = '';
+            showToast('✨ 기본 WATER-Q/ONE-Q 홍보 배너로 복원되었습니다.');
+        });
+
+        document.getElementById('btn-preset-xmas').addEventListener('click', () => {
+            SoundEngine.setBgmPreset('xmas');
+            document.getElementById('bgm-current-label').textContent = '🎄 징글벨 캐롤';
+            document.getElementById('icon-bgm-status').textContent = '🎄 캐롤';
+            showToast('🎄 징글벨 크리스마스 캐롤이 선택되었습니다.');
+        });
+        document.getElementById('btn-preset-arcade').addEventListener('click', () => {
+            SoundEngine.setBgmPreset('arcade');
+            document.getElementById('bgm-current-label').textContent = '🕹️ 신스 아케이드';
+            document.getElementById('icon-bgm-status').textContent = '🎵 BGM';
+            showToast('🕹️ 신스 아케이드 BGM이 선택되었습니다.');
+        });
+        document.getElementById('input-bgm-volume').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            document.getElementById('bgm-volume-val').textContent = `${val}%`;
+            SoundEngine.setBgmVolume(val / 100);
+        });
+        document.getElementById('input-custom-bgm').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                SoundEngine.loadCustomBgmFile(file);
+                document.getElementById('bgm-current-label').textContent = `🎵 ${file.name.slice(0, 12)}`;
+                showToast(`🎵 '${file.name}' 음원이 BGM으로 적용되었습니다!`);
+            }
+        });
+        document.getElementById('btn-reset-bgm').addEventListener('click', () => {
+            SoundEngine.setBgmPreset('xmas');
+            document.getElementById('input-custom-bgm').value = '';
+            document.getElementById('bgm-current-label').textContent = '🎄 징글벨 캐롤';
+            showToast('🎄 기본 징글벨 캐롤로 복원되었습니다.');
+        });
+
+        // 모바일 터치 컨트롤러 바인딩
+        document.getElementById('ctrl-left').addEventListener('click', () => playerMove(-1));
+        document.getElementById('ctrl-right').addEventListener('click', () => playerMove(1));
+        document.getElementById('ctrl-rotate').addEventListener('click', playerRotate);
+        document.getElementById('ctrl-down').addEventListener('click', playerDrop);
+        document.getElementById('ctrl-drop').addEventListener('click', playerHardDrop);
+
+        // 게임 보드 위 스와이프 & 탭 터치 제스처
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            if (!isRunning || isPaused || isGameOver) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) < 16 && Math.abs(dy) < 16) {
+                playerRotate();
+            } else if (Math.abs(dx) > Math.abs(dy)) {
+                playerMove(dx > 0 ? 1 : -1);
+            } else if (dy > 32) {
+                playerHardDrop();
+            }
+        }, { passive: true });
+
+        // PC 키보드 조작
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            if (!isRunning || isPaused || isGameOver) {
+                if (e.key === 'p' || e.key === 'P') togglePause();
+                return;
+            }
+            switch (e.key) {
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    playerMove(-1);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    playerMove(1);
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    playerRotate();
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    playerDrop();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    playerHardDrop();
+                    break;
+                case 'p':
+                case 'P':
+                    e.preventDefault();
+                    togglePause();
+                    break;
+            }
+        });
+
+        // 초기 실행 & 리사이즈 대응
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            SnowfallEngine.resize();
+        });
+
+        window.onload = () => {
+            uiBest.textContent = bestScore.toLocaleString();
+            SnowfallEngine.init();
+            resizeCanvases();
+        };
+    </script>
+</body>
+</html>
